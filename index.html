@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Office Personality Quiz</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: repeating-linear-gradient(
+        90deg,
+        #d4dff5 0px,
+        #d4dff5 10px,
+        #e8ecf8 10px,
+        #e8ecf8 20px
+      );
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: #fffaf0;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      position: relative;
+      border: 3px solid white;
+    }
+
+    .container::before {
+      content: '✨';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 24px;
+      opacity: 0.3;
+    }
+
+    .page {
+      display: none;
+      padding: 2.5rem 2rem;
+      min-height: 600px;
+      position: relative;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #5B6FFF 0%, #FF1493 50%, #FFB84D 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: -1px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #333;
+      background: linear-gradient(90deg, #5B6FFF 0%, #FF1493 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px;
+      border: 3px solid #5B6FFF;
+      border-radius: 16px;
+      font-size: 14px;
+      transition: all 0.3s;
+      font-family: 'Poppins', sans-serif;
+      background: white;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #FF1493;
+      box-shadow: 0 0 0 4px rgba(255, 20, 147, 0.1);
+      background: #fff8fb;
+    }
+
+    .form-group input::placeholder {
+      color: #bbb;
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      border: 2px solid #5B6FFF;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #5B6FFF 0%, #FF1493 50%, #FFB84D 100%);
+      transition: width 0.4s ease;
+      border-radius: 6px;
+    }
+
+    .question-block {
+      background: linear-gradient(135deg, #f0f5ff 0%, #fff5f8 100%);
+      border: 3px solid #5B6FFF;
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .question-block::before {
+      content: '?';
+      position: absolute;
+      top: -15px;
+      right: 20px;
+      font-size: 32px;
+      color: #FFB84D;
+      font-weight: 700;
+      opacity: 0.3;
+    }
+
+    .question-block h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 2px solid #FFD700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+    }
+
+    .option:hover {
+      background: #fffef5;
+      border-color: #FF1493;
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(255, 20, 147, 0.1);
+    }
+
+    .option input[type="radio"] {
+      margin-top: 4px;
+      cursor: pointer;
+      accent-color: #5B6FFF;
+      width: 18px;
+      height: 18px;
+    }
+
+    .option label {
+      cursor: pointer;
+      flex: 1;
+      font-size: 14px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 24px;
+      border: 3px solid #5B6FFF;
+      background: linear-gradient(135deg, #5B6FFF 0%, #00D9FF 100%);
+      color: white;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: 'Poppins', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(91, 111, 255, 0.3);
+    }
+
+    button:active {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .results-container {
+      text-align: center;
+    }
+
+    .personality-card {
+      border-radius: 20px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+      border: 4px solid;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .personality-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      opacity: 0.1;
+    }
+
+    .personality-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    .personality-icon {
+      font-size: 110px;
+      margin: 1rem 0;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .personality-name {
+      font-size: 36px;
+      font-weight: 700;
+      margin: 1rem 0;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .personality-animal {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .personality-description {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.7;
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+
+    .scores-detail {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+      border: 2px dashed #FFD700;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      font-size: 13px;
+      color: #555;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+
+    .dashboard {
+      padding: 1rem 0;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 3px solid;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+
+    .metric-card:hover {
+      transform: scale(1.08) rotate(2deg);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-size: 42px;
+      font-weight: 700;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 320px;
+      margin-bottom: 2rem;
+      background: linear-gradient(135deg, #f5f0ff 0%, #fff5f8 100%);
+      border-radius: 16px;
+      padding: 1rem;
+      border: 3px solid #FFD700;
+    }
+
+    .button-group.secondary {
+      margin-top: 1rem;
+    }
+
+    button.danger {
+      border-color: #FF6B6B;
+      background: linear-gradient(135deg, #FF6B6B 0%, #FF1493 100%);
+    }
+
+    button.danger:hover {
+      box-shadow: 0 12px 24px rgba(255, 107, 107, 0.3);
+    }
+
+    .rock {
+      background: #ecfdf5;
+      color: #16a34a;
+      border-color: #16a34a;
+    }
+
+    .voice {
+      background: #fef3c7;
+      color: #ca8a04;
+      border-color: #ca8a04;
+    }
+
+    .dream {
+      background: #f3f4f6;
+      color: #6b7280;
+      border-color: #6b7280;
+    }
+
+    .thinker {
+      background: #f3e8ff;
+      color: #7c3aed;
+      border-color: #7c3aed;
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding: 1.5rem;
+      }
+
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .personality-icon {
+        font-size: 80px;
+      }
+
+      .personality-name {
+        font-size: 28px;
+      }
+
+      button {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Quiz Page -->
+    <div id="quizPage" class="page active">
+      <div class="header">
+        <div style="position: relative; margin-bottom: 1.5rem;">
+          <h1>🏢 สำรวจ Personality</h1>
+          <p style="font-size: 18px; color: #666; font-weight: 600; margin-top: -0.5rem;">ในออฟฟิศ</p>
+          <div style="position: absolute; top: -10px; left: 20px; font-size: 20px;">⭐</div>
+          <div style="position: absolute; bottom: -15px; right: 40px; font-size: 18px;">✨</div>
+        </div>
+        <p style="margin-top: 1.5rem; font-size: 15px;">ค้นหาตัวตนของคุณจากเดิน 4 ไทป์พนักงาน</p>
+      </div>
+
+      <div class="form-group">
+        <label for="nameInput">ชื่อของคุณ</label>
+        <input type="text" id="nameInput" placeholder="กรอกชื่อ...">
+      </div>
+
+      <div class="progress">
+        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <div class="button-group">
+        <button id="backBtn" style="display:none;">← ย้อนกลับ</button>
+        <button id="nextBtn">ถัดไป →</button>
+      </div>
+    </div>
+
+    <!-- Results Page -->
+    <div id="resultsPage" class="page">
+      <div class="header">
+        <h1>✨ ผลการทดสอบของคุณ</h1>
+      </div>
+
+      <div id="resultsContent"></div>
+
+      <div class="button-group">
+        <button id="dashboardBtn">ดู Dashboard</button>
+        <button id="exportBtn">📥 Export CSV</button>
+        <button id="retakeBtn">ทำใหม่</button>
+      </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+      <div class="header">
+        <h1>📊 Dashboard</h1>
+        <p>ภาพรวมของทุกคนในโครงการ</p>
+      </div>
+
+      <div class="dashboard">
+        <div class="dashboard-grid" id="metricsContainer"></div>
+        <div class="chart-container">
+          <canvas id="resultsChart" role="img" aria-label="Personality distribution chart">
+            Personality distribution chart
+          </canvas>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button id="backToDashboardBtn">← ย้อนกลับ</button>
+      </div>
+
+      <div class="button-group secondary">
+        <button id="clearDataBtn" class="danger">🗑️ ลบข้อมูลทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ DATA ============
+    const QUESTIONS = [
+      { q: "เมื่อทีมได้รับโจทย์งานใหม่ที่ท้าทายและยากมาก สิ่งแรกที่คุณจะทำคืออะไร?", a: ["คุยกับทีม ให้กำลังใจกัน", "ระดมสมอง โยนไอเดีย", "เริ่มแจกแจงงาน วางTimeline", "ขอเวลาไปศึกษาข้อมูล"] },
+      { q: "ในการประชุมทีม คุณมักจะสวมบทบาทไหนบ่อยที่สุด?", a: ["คนคอยประสานรอยร้าว", "คนที่เปิดประเด็น นำเสนอไอเดีย", "คนที่สรุป Action Plan", "คนที่คอยตั้งคำถามจี้จุด"] },
+      { q: "บรรยากาศการทำงานแบบไหนที่คุณอยู่แล้วแฮปปี้", a: ["ทุกคนสนิทกันเหมือนครอบครัว", "มีอิสระแชร์ไอเดีย ได้ลองแปลกใหม่", "ทุกคนทำหน้าที่เต็มที่ งานเนี้ยบ", "ทำงานด้วยระบบชัดเจน มีข้อมูล"] },
+      { q: "เมื่อเกิดความขัดแย้งในทีม คุณจะรับมืออย่างไร?", a: ["ไกล่เกลี่ย รับฟังความรู้สึก", "เสนอทางเลือกใหม่ เปลี่ยนหัวข้อ", "เอาเนื้องานเป็นหลัก", "เอาFacts มาแก้ตามตรรกะ"] },
+      { q: "คำชมแบบไหนที่ทำให้คุณฟินที่สุด?", a: ["ดีใจที่มีเธออยู่ในทีม", "ไอเดียเจ๋ง ใครก็อยากทำตาม", "งานเนี้ยบระดับเทพ พึ่งพาได้", "วิเคราะห์เฉียบขาด แผนรอบคอบ"] },
+      { q: "สไตล์การจัดการ To-do list ของคุณ", a: ["ดูว่ามีใครต้องการความช่วยเหลือ", "เลือกทำอันน่าสนุก ปล่อย routine", "ลุยทำตามลิสต์บ้าคลั่ง", "จัดลำดับตาม Impact และเร่งด่วน"] },
+      { q: "ถ้าเปรียบตัวคุณเป็นชิ้นส่วนของรถยนต์", a: ["พวงมาลัยและระบบช่วงล่าง", "แตรและไฟหน้า", "เครื่องยนต์และล้อ", "กล่อง ECU (สมองกล)"] },
+      { q: "งานต้องส่งในอีก 2 ชั่วโมง แต่ดันเจอข้อผิดพลาด", a: ["ปลอบใจทีม แล้วช่วยกันแก้", "คิดวิธีแก้เฉพาะหน้า", "กัดฟัน แก้ด้วยตัวเอง", "หาสาเหตุที่แท้จริง (Root Cause)"] },
+      { q: "กิจกรรมหลังเลิกงาน Team Building แบบไหน", a: ["นั่งล้อมวง พูดคุยเรื่องสัพเพเหระ", "ร้องคาราโอเกะ ปาร์ตี้", "พักผ่อนเงียบๆ เติมพลัง", "เล่นบอร์ดเกมแนววางแผน"] },
+      { q: "คุณจะรู้สึกอึดอัดมากที่สุดในสถานการณ์แบบไหน?", a: ["ทีมบรรยากาศคุกรุ่น แข่งขันกัน", "ต้องทำงานในกรอบเดิม ห้ามอะไรใหม่", "งานพูดไม่มีใครลงมือทำจริงๆ", "ตัดสินใจโดยไม่มีข้อมูล"] },
+      { q: "เวลาเสนอไอเดีย แล้วมีคนแย้ง", a: ["รับฟังประนีประนอม หาจุดร่วม", "โน้มน้าว ยกตัวอย่างน่าตื่นเต้น", "ดูว่ากระทบต่อ Timeline ไหม", "เอาสถิติมาโต้แย้ง"] },
+      { q: "ทัศนคติต่อ 'ความล้มเหลว' ของคุณ", a: ["โอกาสให้ทีมหันมารักกัน", "จุดเริ่มต้นของไอเดียใหม่", "เรื่องเจ็บปวด แต่เริ่มใหม่ให้ดีกว่า", "Data ชิ้นเยี่ยม ต้องทำ Post-mortem"] },
+      { q: "เพื่อนในออฟฟิศมักหาคุณเรื่องอะไรบ่อย", a: ["ระบายความทุกข์ใจ หาคนรับฟัง", "ช่วยคิดไอเดีย แนวคิด", "ช่วยปั่นงาน แก้ปัญหา", "ช่วยวิเคราะห์ ตัดสินใจ"] },
+      { q: "'Superpower' ของคุณ", a: ["Empathy สร้างพลังบวก", "Charisma & Creativity", "Grit & Execution", "Analytical Mind"] },
+      { q: "เป้าหมายสูงสุดในโปรเจกต์", a: ["ทีมเติบโตและมีความสุข", "สร้าง Impact หรือนวัตกรรม", "ส่งมอบงานสมบูรณ์แบบ", "สร้างระบบแม่นยำ"] }
+    ];
+
+    const PERSONAS = {
+      rock: {
+        name: "The Rock 🐕",
+        animal: "Golden Retriever",
+        planet: "ดาวโลก",
+        icon: "🐕",
+        color: "#16a34a",
+        bg: "#ecfdf5",
+        desc: "ผู้เป็นที่รัก/ศูนย์รวมใจ - เก่ง ที่การสร้างสัมพันธ์และรักษาบรรยากาศทีม"
+      },
+      voice: {
+        name: "The Voice 🐬",
+        animal: "Dolphin",
+        planet: "ดวงอาทิตย์",
+        icon: "🐬",
+        color: "#ca8a04",
+        bg: "#fef3c7",
+        desc: "นักคิดล้ำ/ผู้นำเสนอ - เก่ง ที่การสื่อสารและสร้างแรงบันดาลใจให้ทีม"
+      },
+      dream: {
+        name: "The Dream Maker 🦫",
+        animal: "Beaver",
+        planet: "ดาวเสาร์",
+        icon: "🦫",
+        color: "#6b7280",
+        bg: "#f3f4f6",
+        desc: "ตัวแม่งาน/The แบก - เก่ง ที่การลงมือทำและแบกรับความรับผิดชอบ"
+      },
+      thinker: {
+        name: "The Thinker 🦉",
+        animal: "Owl",
+        planet: "ดาวพฤหัสบดี",
+        icon: "🦉",
+        color: "#7c3aed",
+        bg: "#f3e8ff",
+        desc: "นักวิเคราะห์/ตัวพ่อนักคิด - เก่ง ที่การวิเคราะห์และวางแผนอย่างลึกซึ้ง"
+      }
+    };
+
+    const PERSONA_KEYS = ["rock", "voice", "dream", "thinker"];
+
+    // ============ CONFIG ============
+    // ⚠️ PASTE YOUR APPS SCRIPT URL HERE
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjjgHs9hrdC7gLgZme_ApjSQRUcPVg2zmz5WQotGYYSmGTvf_RnstxI38a9ydmnGo/exec";
+    
+    // ============ STATE ============
+    let currentQuestion = 0;
+    let answers = [];
+    let allResults = JSON.parse(localStorage.getItem("quiz-results") || "[]");
+    let chart = null;
+
+    // ============ FUNCTIONS ============
+    function showPage(pageName) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(pageName).classList.add("active");
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentQuestion];
+      const html = `
+        <div class="question-block">
+          <h3>${currentQuestion + 1}. ${q.q}</h3>
+          <div class="options">
+            ${q.a.map((text, i) => `
+              <label class="option">
+                <input type="radio" name="q${currentQuestion}" value="${i}" ${answers[currentQuestion] !== undefined && answers[currentQuestion] == i ? "checked" : ""}>
+                <label>${String.fromCharCode(65 + i)}. ${text}</label>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      document.getElementById("questionsContainer").innerHTML = html;
+
+      const progress = ((currentQuestion + 1) / QUESTIONS.length) * 100;
+      document.getElementById("progressBar").style.width = progress + "%";
+
+      document.getElementById("backBtn").style.display = currentQuestion > 0 ? "block" : "none";
+      document.getElementById("nextBtn").textContent = currentQuestion === QUESTIONS.length - 1 ? "ส่ง ✓" : "ถัดไป →";
+    }
+
+    function getAnswer() {
+      const selected = document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+      return selected ? parseInt(selected.value) : undefined;
+    }
+
+    function calculateResult() {
+      const scores = { rock: 0, voice: 0, dream: 0, thinker: 0 };
+      answers.forEach(ans => {
+        const keys = PERSONA_KEYS;
+        scores[keys[ans]]++;
+      });
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const isHybrid = sorted[0][1] === sorted[1][1];
+      const primary = sorted[0][0];
+      const secondary = isHybrid ? sorted[1][0] : null;
+
+      return { scores, primary, secondary, isHybrid };
+    }
+
+    async function submitToSheet(resultData) {
+      try {
+        if (!APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) {
+          const response = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify(resultData),
+            headers: { "Content-Type": "application/json" }
+          });
+          
+          const result = await response.json();
+          console.log("Sheet Response:", result);
+          return true;
+        } else {
+          console.warn("⚠️ Google Sheets URL ยังไม่ได้ตั้งค่า - ข้อมูลเก็บใน localStorage เท่านั้น");
+          return false;
+        }
+      } catch (error) {
+        console.error("Error submitting to sheet:", error);
+        return false;
+      }
+    }
+
+    function showResults() {
+      const { scores, primary, secondary, isHybrid } = calculateResult();
+      const persona = PERSONAS[primary];
+      const name = document.getElementById("nameInput").value || "Anonymous";
+
+      const result = { 
+        name, 
+        timestamp: new Date().toISOString(), 
+        primary, 
+        secondary, 
+        isHybrid, 
+        scores,
+        personality: persona.name
+      };
+      
+      allResults.push(result);
+      localStorage.setItem("quiz-results", JSON.stringify(allResults));
+      
+      // ส่งไป Google Sheets
+      submitToSheet({
+        name: result.name,
+        personality: persona.name,
+        scores: scores,
+        timestamp: new Date().toLocaleString('th-TH')
+      });
+
+      const secondaryText = isHybrid ? ` + <strong>${PERSONAS[secondary].name}</strong>` : "";
+
+      const html = `
+        <div class="personality-card" style="background: ${persona.bg};">
+          <div class="personality-icon">${persona.icon}</div>
+          <div class="personality-name" style="color: ${persona.color};">${persona.name}</div>
+          <div class="personality-animal">${persona.animal} | ${persona.planet}</div>
+          <div class="personality-description">${persona.desc}${secondaryText}</div>
+          <div class="scores-detail">
+            ผลคะแนน: Rock ${scores.rock} | Voice ${scores.voice} | Dream ${scores.dream} | Thinker ${scores.thinker}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("resultsContent").innerHTML = html;
+      showPage("resultsPage");
+    }
+
+    function showDashboard() {
+      const summary = { rock: 0, voice: 0, dream: 0, thinker: 0 };
+      allResults.forEach(r => summary[r.primary]++);
+
+      const metricsHtml = PERSONA_KEYS.map(key => {
+        const p = PERSONAS[key];
+        const className = key;
+        return `
+          <div class="metric-card ${className}">
+            <div class="metric-label">${p.name}</div>
+            <div class="metric-value">${summary[key]}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("metricsContainer").innerHTML = metricsHtml;
+
+      if (chart) chart.destroy();
+
+      const ctx = document.getElementById("resultsChart");
+      chart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["The Rock", "The Voice", "Dream Maker", "The Thinker"],
+          datasets: [{
+            label: "จำนวนคน",
+            data: [summary.rock, summary.voice, summary.dream, summary.thinker],
+            backgroundColor: ["#16a34a", "#ca8a04", "#6b7280", "#7c3aed"],
+            borderRadius: 8,
+            borderSkipped: false,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 }
+            }
+          }
+        }
+      });
+
+      showPage("dashboardPage");
+    }
+
+    function exportCSV() {
+      const headers = ["ชื่อ", "Personality", "Rock", "Voice", "Dream", "Thinker", "Timestamp"];
+      const rows = allResults.map(r => [
+        r.name,
+        PERSONAS[r.primary].name,
+        r.scores.rock,
+        r.scores.voice,
+        r.scores.dream,
+        r.scores.thinker,
+        new Date(r.timestamp).toLocaleString("th-TH")
+      ]);
+
+      const csv = [headers, ...rows].map(row => 
+        row.map(cell => `"${cell}"`).join(",")
+      ).join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;bom" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "personality_results.csv";
+      link.click();
+    }
+
+    // ============ EVENT LISTENERS ============
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const ans = getAnswer();
+      if (ans === undefined) {
+        alert("กรุณาเลือกคำตอบ");
+        return;
+      }
+      answers[currentQuestion] = ans;
+      if (currentQuestion < QUESTIONS.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("dashboardBtn").addEventListener("click", showDashboard);
+    document.getElementById("exportBtn").addEventListener("click", exportCSV);
+
+    document.getElementById("retakeBtn").addEventListener("click", () => {
+      currentQuestion = 0;
+      answers = [];
+      document.getElementById("nameInput").value = "";
+      showPage("quizPage");
+      renderQuestion();
+    });
+
+    document.getElementById("backToDashboardBtn").addEventListener("click", showDashboard);
+
+    document.getElementById("clearDataBtn").addEventListener("click", () => {
+      if (confirm("แน่ใจหรือว่าต้องการลบข้อมูลทั้งหมด?")) {
+        allResults = [];
+        localStorage.setItem("quiz-results", "[]");
+        showDashboard();
+      }
+    });
+
+    // ============ INIT ============
+    renderQuestion();
+  </script>
+</body>
+</html>
